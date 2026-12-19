@@ -1,16 +1,26 @@
 #ifndef MEM_POOL_H
 #define MEM_POOL_H
+#include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
+#define CAPACITY 1024
+
 typedef struct {
-  uint8_t mem_pool[1024];
-  uint32_t free_map;
+  uint8_t mem_pool[CAPACITY];
+  void *head;
 } mem_pool_t;
+
+typedef struct block_header_t {
+  size_t allocated_size;
+  bool is_free;
+  struct block_header_t *next;
+} block_header_t;
 
 int pool_init(mem_pool_t *pool);
 
-void *mem_alloc(mem_pool_t *pool);
+void *mem_alloc(mem_pool_t *pool, size_t size);
 
-void mem_free(mem_pool_t *pool, void *ptr);
+int mem_free(mem_pool_t *pool, void *ptr);
 
 #endif

@@ -6,6 +6,7 @@
 #include <stdio.h>
 
 #define CAPACITY 1024
+#define ALIGNMENT _Alignof(max_align_t)
 
 typedef struct {
   uint8_t mem_pool[CAPACITY];

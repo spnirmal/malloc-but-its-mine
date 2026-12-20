@@ -18,13 +18,15 @@ int pool_init(mem_pool_t *pool) {
 
 void *mem_alloc(mem_pool_t *pool, size_t size) {
   block_header_t *check_block = (block_header_t *)pool;
+  size = (size + (ALIGNMENT - 1)) & ~(ALIGNMENT - 1);
 
   while (check_block != NULL) {
     if (check_block->is_free && check_block->allocated_size >= size) {
       if (check_block->allocated_size == size) {
         check_block->is_free = false;
         return (void *)(check_block + 1);
-        } else if (check_block->allocated_size >= (size + sizeof(block_header_t)){
+      } else if (check_block->allocated_size >=
+                 (size + sizeof(block_header_t))) {
         block_header_t *remainder_block =
             (block_header_t *)((uint8_t *)(check_block + 1) + size);
         remainder_block->is_free = true;
@@ -38,7 +40,7 @@ void *mem_alloc(mem_pool_t *pool, size_t size) {
         check_block->next = remainder_block;
 
         return (void *)(check_block + 1);
-        }
+      }
     } else {
       check_block = check_block->next;
     }

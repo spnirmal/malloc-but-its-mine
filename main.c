@@ -7,7 +7,7 @@ int main() {
 
   pool_init(&heap);
 
-  int *mem_addr = mem_alloc(&heap, 32);
+  int *mem_addr = mem_alloc(&heap, 32 * sizeof(int));
   for (int i = 0; i < 32; i++) {
     mem_addr[i] = i * 2;
   }

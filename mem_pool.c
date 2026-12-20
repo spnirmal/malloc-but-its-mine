@@ -2,10 +2,12 @@
 #include <stddef.h>
 #include <stdio.h>
 
+void coalesce(block_header_t *block_1, block_header_t *block_2);
+
 int pool_init(mem_pool_t *pool) {
   block_header_t *block = (block_header_t *)pool;
 
-  block->allocated_size = CAPACITY;
+  block->allocated_size = CAPACITY - sizeof(block_header_t);
   block->is_free = true;
   block->next = NULL;
 
@@ -18,12 +20,11 @@ void *mem_alloc(mem_pool_t *pool, size_t size) {
   block_header_t *check_block = (block_header_t *)pool;
 
   while (check_block != NULL) {
-    if (check_block->is_free &&
-        check_block->allocated_size >= (size + sizeof(block_header_t))) {
+    if (check_block->is_free && check_block->allocated_size >= size) {
       if (check_block->allocated_size == size) {
         check_block->is_free = false;
         return (void *)(check_block + 1);
-      } else {
+        } else if (check_block->allocated_size >= (size + sizeof(block_header_t)){
         block_header_t *remainder_block =
             (block_header_t *)((uint8_t *)(check_block + 1) + size);
         remainder_block->is_free = true;
@@ -37,7 +38,7 @@ void *mem_alloc(mem_pool_t *pool, size_t size) {
         check_block->next = remainder_block;
 
         return (void *)(check_block + 1);
-      }
+        }
     } else {
       check_block = check_block->next;
     }
@@ -51,6 +52,9 @@ int mem_free(mem_pool_t *pool, void *ptr) {
     if (ptr == (check_block + 1)) {
       if (!check_block->is_free) {
         check_block->is_free = true;
+        if (check_block->next != NULL && check_block->next->is_free == true) {
+          coalesce(check_block, check_block->next);
+        }
         ptr = NULL;
         printf("successfull free\n");
         return 1;
@@ -64,4 +68,17 @@ int mem_free(mem_pool_t *pool, void *ptr) {
     }
   }
   return 0;
+}
+
+void coalesce(block_header_t *block_1, block_header_t *block_2) {
+  if (block_2->next != NULL) {
+    block_1->next = block_2->next;
+  } else {
+    block_1->next = NULL;
+  }
+
+  block_1->allocated_size = block_1->allocated_size + block_2->allocated_size +
+                            sizeof(block_header_t);
+
+  return;
 }

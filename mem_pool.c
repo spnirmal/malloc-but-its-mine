@@ -19,7 +19,8 @@ int pool_init(mem_pool_t *pool) {
 void *mem_alloc(mem_pool_t *pool, size_t size) {
   block_header_t *check_block = (block_header_t *)pool;
   size = (size + (ALIGNMENT - 1)) & ~(ALIGNMENT - 1);
-
+  if (size == 0)
+    return NULL;
   while (check_block != NULL) {
     if (check_block->is_free && check_block->allocated_size >= size) {
       if (check_block->allocated_size == size) {
